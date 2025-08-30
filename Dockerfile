@@ -1,24 +1,24 @@
-# استخدم صورة Kotlin الرسمية مع JDK 17
+# Use official Kotlin/JDK image
 FROM openjdk:17-jdk-slim
 
-# أنشئ مجلد للعمل داخلياً
+# Set working directory inside container
 WORKDIR /app
 
-# انسخ ملفات Gradle أولاً لتسريع البناء (التخزين المؤقت)
-COPY build.gradle.kts settings.gradle.kts gradlew ./
+# Copy Gradle wrapper and build files
+COPY gradlew .
 COPY gradle ./gradle
+COPY build.gradle.kts .
+COPY settings.gradle.kts .
+COPY src ./src
 
-# ثبت الاعتمادات
-RUN ./gradlew build -x test --no-daemon || true
+# Make Gradle wrapper executable
+RUN chmod +x gradlew
 
-# انسخ كل ملفات المشروع
-COPY . .
-
-# بناء المشروع بالكامل
+# Build the application
 RUN ./gradlew installDist --no-daemon
 
-# البورت الذي سيعمل عليه السيرفر
+# Expose port the app runs on
 EXPOSE 8080
 
-# أمر التشغيل
+# Run the application
 CMD ["./build/install/backend-server/bin/backend-server"]
