@@ -19,8 +19,5 @@ dependencies {
 }
 
 application {
-    application {
         mainClass.set("ServerKt")
-    }
-
 }
